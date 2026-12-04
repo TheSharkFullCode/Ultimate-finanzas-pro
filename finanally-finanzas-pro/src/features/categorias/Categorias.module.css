@@ -1,0 +1,57 @@
+.blocks { display: flex; flex-direction: column; gap: var(--s4); }
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--s2);
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  padding: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+}
+.item:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+.text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.name { font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.tag {
+  font-style: normal;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.meta { font-size: var(--fs-xs); color: var(--text-soft); }
+.amount { font-weight: 700; font-size: var(--fs-sm); }
+.in { color: var(--income); }
+.out { color: var(--expense); }
+
+/* Formularios */
+.stack { display: flex; flex-direction: column; gap: var(--s4); }
+.left { margin-right: auto; }
+.check { display: flex; gap: var(--s2); align-items: flex-start; font-size: var(--fs-sm); color: var(--text-muted); }
+.check input { margin-top: 3px; accent-color: var(--brand); }
+.fieldset { border: 0; margin: 0; padding: 0; }
+.fieldset legend { font-size: var(--fs-sm); font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+.emojis { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 4px; }
+.emojis button {
+  height: 38px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 1.1rem;
+}
+.emojis .picked { border-color: var(--brand); background: var(--brand-soft); }
+.colors { display: flex; flex-wrap: wrap; gap: 8px; }
+.colors button { width: 30px; height: 30px; border: 3px solid var(--surface); border-radius: 50%; box-shadow: 0 0 0 1px var(--border); }
+.colors .pickedColor { box-shadow: 0 0 0 2px var(--text); }

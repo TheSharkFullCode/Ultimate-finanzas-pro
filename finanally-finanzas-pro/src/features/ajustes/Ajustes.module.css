@@ -1,0 +1,12 @@
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+.wide { grid-column: 1 / -1; }
+.row { display: flex; align-items: flex-end; gap: var(--s2); }
+.row label { flex: 1; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.stats, .text { margin-top: var(--s3); font-size: var(--fs-sm); color: var(--text-muted); }
+.text { margin-top: 0; }
+.danger { border-color: color-mix(in srgb, var(--expense) 35%, var(--border)) !important; }
+
+@media (max-width: 720px) {
+  .grid { grid-template-columns: 1fr; }
+}

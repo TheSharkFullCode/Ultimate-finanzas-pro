@@ -1,0 +1,19 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  padding: 10px var(--s2);
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+}
+.row:hover { background: var(--surface-hover); }
+.text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta { font-size: var(--fs-xs); color: var(--text-soft); }
+.amount { font-weight: 700; white-space: nowrap; }
+.income { color: var(--income); }
+.expense { color: var(--expense); }
+.saving { color: var(--saving); }

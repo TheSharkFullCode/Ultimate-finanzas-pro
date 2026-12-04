@@ -1,0 +1,87 @@
+/* Tokens de diseño. Cambiar un color aquí lo cambia en toda la app. */
+:root {
+  /* Marca */
+  --brand: #4f46e5;
+  --brand-strong: #4338ca;
+  --brand-soft: #eef2ff;
+
+  /* Semánticos */
+  --income: #0e9f6e;
+  --income-soft: #e7f7f0;
+  --expense: #e02424;
+  --expense-soft: #fdecec;
+  --saving: #4f46e5;
+  --saving-soft: #eef2ff;
+  --warning: #d97706;
+  --warning-soft: #fef3e2;
+
+  /* Superficies y texto */
+  --bg: #ffffff;
+  --bg-subtle: #f7f8fb;
+  --surface: #ffffff;
+  --surface-hover: #f4f5f9;
+  --border: #e6e8ef;
+  --border-strong: #d3d7e2;
+  --text: #111827;
+  --text-muted: #5b6474;
+  --text-soft: #8a93a3;
+
+  /* Forma */
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 4px 16px rgb(16 24 40 / 0.05);
+  --shadow-lg: 0 20px 50px rgb(16 24 40 / 0.18);
+
+  /* Espacios */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+
+  /* Tipografía */
+  --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.75rem;
+  --fs-2xl: 2.25rem;
+
+  --sidebar-w: 248px;
+  --focus: 0 0 0 3px rgb(79 70 229 / 0.35);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --brand: #818cf8;
+  --brand-strong: #a5b4fc;
+  --brand-soft: #1e1b4b;
+
+  --income: #34d399;
+  --income-soft: #0b2e24;
+  --expense: #f87171;
+  --expense-soft: #3a1414;
+  --saving: #818cf8;
+  --saving-soft: #1e1b4b;
+  --warning: #fbbf24;
+  --warning-soft: #3a2a0a;
+
+  --bg: #0b0f1a;
+  --bg-subtle: #0f1422;
+  --surface: #141a2a;
+  --surface-hover: #1b2236;
+  --border: #242c41;
+  --border-strong: #323b55;
+  --text: #eef1f8;
+  --text-muted: #a3acc0;
+  --text-soft: #737d94;
+
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.25);
+  --shadow-lg: 0 20px 50px rgb(0 0 0 / 0.5);
+  --focus: 0 0 0 3px rgb(129 140 248 / 0.45);
+  color-scheme: dark;
+}

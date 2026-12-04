@@ -1,0 +1,42 @@
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.label { font-size: var(--fs-sm); font-weight: 600; color: var(--text-muted); }
+.control {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.control:focus { outline: none; border-color: var(--brand); box-shadow: var(--focus); }
+.invalid { border-color: var(--expense); }
+.error { font-size: var(--fs-xs); color: var(--expense); }
+.hint { font-size: var(--fs-xs); color: var(--text-soft); }
+
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+.segment {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+}
+.segment:hover { color: var(--text); }
+.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.income { background: var(--income); color: #fff; }
+.expense { background: var(--expense); color: #fff; }
+.saving { background: var(--saving); color: #fff; }
+:global([data-theme='dark']) .income,
+:global([data-theme='dark']) .expense,
+:global([data-theme='dark']) .saving { color: #0b0f1a; }

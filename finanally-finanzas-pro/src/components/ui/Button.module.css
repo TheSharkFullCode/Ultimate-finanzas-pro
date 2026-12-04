@@ -1,0 +1,49 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.md { padding: 10px 16px; font-size: var(--fs-sm); }
+.sm { padding: 6px 12px; font-size: var(--fs-xs); }
+.block { width: 100%; }
+
+.primary { background: var(--brand); color: #fff; }
+.primary:hover { background: var(--brand-strong); }
+:global([data-theme='dark']) .primary { color: #0b0f1a; }
+
+.secondary { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+.secondary:hover { background: var(--surface-hover); }
+
+.ghost { background: transparent; color: var(--text-muted); }
+.ghost:hover { background: var(--surface-hover); color: var(--text); }
+
+.danger { background: var(--expense-soft); color: var(--expense); }
+.danger:hover { border-color: var(--expense); }
+
+.income { background: var(--income-soft); color: var(--income); }
+.income:hover { border-color: var(--income); }
+
+.expense { background: var(--expense-soft); color: var(--expense); }
+.expense:hover { border-color: var(--expense); }
+
+.icon {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+.icon:hover { background: var(--surface-hover); color: var(--text); }

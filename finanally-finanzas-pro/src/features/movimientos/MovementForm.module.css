@@ -1,0 +1,39 @@
+.form { display: flex; flex-direction: column; gap: var(--s4); }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+.left { margin-right: auto; }
+
+.amount {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--s2);
+  padding: var(--s4);
+  border-radius: var(--radius);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+.amount input {
+  width: 100%;
+  max-width: 260px;
+  border: 0;
+  background: transparent;
+  text-align: right;
+  font-size: 2.6rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.amount input:focus { outline: none; }
+.currency { font-size: 1.6rem; font-weight: 700; color: var(--text-soft); }
+.income input { color: var(--income); }
+.expense input { color: var(--expense); }
+.saving input { color: var(--saving); }
+.error { margin-top: -8px; text-align: center; font-size: var(--fs-xs); color: var(--expense); }
+
+.info {
+  padding: var(--s3);
+  border-radius: var(--radius-sm);
+  background: var(--saving-soft);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}

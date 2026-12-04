@@ -1,0 +1,52 @@
+.year {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.year strong { min-width: 60px; text-align: center; }
+
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s3); margin-bottom: var(--s4); }
+.kpi { padding: var(--s4); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.kpi span { display: block; font-size: var(--fs-xs); font-weight: 600; color: var(--text-muted); }
+.kpi strong { font-size: var(--fs-lg); font-weight: 800; }
+.in { color: var(--income); }
+.out { color: var(--expense); }
+.save { color: var(--saving); }
+
+.insights {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2) var(--s5);
+  margin-bottom: var(--s4);
+  padding: var(--s4) var(--s5);
+  border-radius: var(--radius-lg);
+  background: var(--brand-soft);
+  font-size: var(--fs-sm);
+}
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+.wide { grid-column: 1 / -1; }
+
+.rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s3); }
+.rank li { display: flex; align-items: center; gap: var(--s3); }
+.pos { width: 18px; font-size: var(--fs-xs); font-weight: 700; color: var(--text-soft); text-align: center; }
+.rankInfo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.rankTop { display: flex; justify-content: space-between; gap: var(--s2); font-size: var(--fs-sm); }
+
+.tableWrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.table th, .table td { padding: 10px var(--s4); text-align: right; white-space: nowrap; }
+.table th:first-child, .table td:first-child { text-align: left; text-transform: capitalize; }
+.table thead th { font-size: var(--fs-xs); color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border); }
+.table tbody tr { cursor: pointer; border-bottom: 1px solid var(--border); }
+.table tbody tr:hover { background: var(--surface-hover); }
+.table tfoot td { font-weight: 800; border-top: 2px solid var(--border-strong); }
+
+@media (max-width: 860px) {
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .insights, .grid { grid-template-columns: 1fr; }
+}

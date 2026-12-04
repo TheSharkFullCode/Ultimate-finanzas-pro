@@ -1,0 +1,21 @@
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.padded { padding: var(--s5); }
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-bottom: var(--s4);
+}
+.title { font-size: var(--fs-md); font-weight: 700; }
+.subtitle { font-size: var(--fs-sm); color: var(--text-muted); margin-top: 2px; }
+
+@media (max-width: 640px) {
+  .padded { padding: var(--s4); }
+}

@@ -1,0 +1,50 @@
+.wrap { position: relative; }
+.svg { width: 100%; height: auto; display: block; overflow: visible; }
+.grid { stroke: var(--border); stroke-dasharray: 3 4; }
+.axis { fill: var(--text-soft); font-size: 11px; }
+.band { fill: transparent; }
+.hoverBand { fill: var(--surface-hover); }
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: var(--fs-xs);
+  text-transform: capitalize;
+  pointer-events: none;
+}
+.tooltip span { display: flex; align-items: center; gap: 6px; text-transform: none; }
+.tooltip i { width: 8px; height: 8px; border-radius: 3px; }
+
+.donut { position: relative; flex-shrink: 0; }
+.donut svg { width: 100%; height: 100%; display: block; }
+.ringTrack { stroke: var(--bg-subtle); }
+.slice { transition: stroke-width 0.15s ease, stroke-dasharray 0.5s ease; cursor: pointer; }
+.center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 18%;
+  pointer-events: none;
+}
+.center strong { font-size: var(--fs-lg); line-height: 1.2; }
+.centerLabel {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
