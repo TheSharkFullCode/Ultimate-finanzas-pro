@@ -31,11 +31,19 @@
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
 .wide { grid-column: 1 / -1; }
 
-.rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s3); }
-.rank li { display: flex; align-items: center; gap: var(--s3); }
-.pos { width: 18px; font-size: var(--fs-xs); font-weight: 700; color: var(--text-soft); text-align: center; }
-.rankInfo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.rankTop { display: flex; justify-content: space-between; gap: var(--s2); font-size: var(--fs-sm); }
+.monthHead {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-top: var(--s3);
+  scroll-margin-top: var(--s5);
+}
+.monthHead h2 { font-size: var(--fs-lg); font-weight: 800; }
+.monthHead p { font-size: var(--fs-sm); color: var(--text-muted); }
+
 
 .tableWrap { overflow-x: auto; }
 .table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }

@@ -18,6 +18,6 @@ npm run dev     # y abrir http://localhost:5173
 
 ## 🧠 Todo lo demás
 
-Está en [`../CEREBRO.md`](../CEREBRO.md).
+Está en [`../docs/CEREBRO.md`](../docs/CEREBRO.md).
 
 <p align="center">Hecho por <b>Oscar Rodríguez</b></p>

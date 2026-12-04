@@ -1,4 +1,4 @@
-/* Tokens de diseño. Cambiar un color aquí lo cambia en toda la app. */
+/* Variables de estilo (colores, espacios, fuentes, modo noche). Cambiar un valor aquí lo cambia en toda la app. */
 :root {
   /* Marca */
   --brand: #4f46e5;

@@ -84,6 +84,27 @@ export function totalsByCategory(movements: Movement[], categories: Category[], 
   return rows.sort((a, b) => b.total - a.total);
 }
 
+export interface RankingRow extends CategoryTotal {
+  previous: number; // lo del mes anterior en esta categoría
+  change: number; // diferencia en € con el mes anterior (+ más, − menos)
+}
+
+/** Ranking de un mes por categoría, con la comparación con el mes anterior. */
+export function categoryRanking(all: Movement[], categories: Category[], key: MonthKey, type: 'income' | 'expense') {
+  const now = totalsByCategory(all.filter((m) => inMonth(m, key)), categories, type);
+  const before = totalsByCategory(all.filter((m) => inMonth(m, shiftMonth(key, -1))), categories, type);
+  const rows: RankingRow[] = now.map((r) => {
+    const previous = before.find((b) => b.category.id === r.category.id)?.total ?? 0;
+    return { ...r, previous, change: round2(r.total - previous) };
+  });
+  for (const b of before) {
+    if (!rows.some((r) => r.category.id === b.category.id)) {
+      rows.push({ ...b, total: 0, count: 0, share: 0, previous: b.total, change: round2(-b.total) });
+    }
+  }
+  return rows;
+}
+
 /** Resumen de los últimos `n` meses, del más antiguo al actual. */
 export function lastMonths(all: Movement[], end: MonthKey, n: number) {
   return Array.from({ length: n }, (_, i) => {

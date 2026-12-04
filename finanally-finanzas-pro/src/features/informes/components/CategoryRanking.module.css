@@ -1,0 +1,25 @@
+.total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px var(--s3);
+  margin-bottom: var(--s4);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--radius);
+  background: var(--bg-subtle);
+}
+.total span:first-child { font-size: var(--fs-sm); color: var(--text-muted); font-weight: 600; }
+.total strong { font-size: var(--fs-lg); font-weight: 800; }
+
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s3); }
+.list li { display: flex; align-items: center; gap: var(--s3); }
+.pos { width: 18px; font-size: var(--fs-xs); font-weight: 700; color: var(--text-soft); text-align: center; }
+.info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.top { display: flex; justify-content: space-between; gap: var(--s2); font-size: var(--fs-sm); }
+.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.change { font-size: var(--fs-sm); font-weight: 600; }
+.small { font-size: var(--fs-xs); font-weight: 500; }
+.good { color: var(--income); }
+.bad { color: var(--expense); }
+.same { color: var(--text-soft); }

@@ -19,3 +19,5 @@
 @media (max-width: 640px) {
   .padded { padding: var(--s4); }
 }
+
+.card:not(.padded) > .head { padding: var(--s5) var(--s5) 0; }

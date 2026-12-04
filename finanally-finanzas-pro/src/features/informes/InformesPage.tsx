@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { BarChart } from '../../components/charts/Charts';
-import { CatBadge, Empty, PageHeader, Progress } from '../../components/ui/Bits';
+import { Empty, PageHeader } from '../../components/ui/Bits';
+import { MonthPicker } from '../../components/ui/MonthPicker';
 import { IconButton } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { accountBalance, monthSummary, summarize, totalsByCategory } from '../../lib/calc';
 import { MONTHS, money, monthShort, percent } from '../../lib/format';
-import { go } from '../../hooks/useHashRoute';
 import { useFinance } from '../../store/context';
+import { CategoryRanking } from './components/CategoryRanking';
 import s from './Informes.module.css';
 
 export function InformesPage() {
@@ -17,14 +18,14 @@ export function InformesPage() {
   const months = MONTHS.map((_, i) => ({ month: i, ...monthSummary(state.movements, { year, month: i }) }));
   const active = months.filter((m) => m.income || m.expense || m.saving);
   const ranking = totalsByCategory(yearMovs, state.categories, 'expense');
-  const incomeRanking = totalsByCategory(yearMovs, state.categories, 'income');
   const best = [...active].sort((a, b) => b.net - a.net)[0];
   const worst = [...active].sort((a, b) => a.expense - b.expense).at(-1);
   const avgExpense = active.length ? total.expense / active.length : 0;
 
+  // Tocar un mes de la tabla abre su detalle (rankings) más arriba.
   const openMonth = (i: number) => {
     setMonth({ year, month: i });
-    go('movimientos');
+    document.getElementById('detalle-mes')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
@@ -53,7 +54,7 @@ export function InformesPage() {
           </div>
 
           <div className={s.insights}>
-            {ranking[0] && <p>🔎 Donde más gastas es en <b>{ranking[0].category.emoji} {ranking[0].category.name}</b>: {money(ranking[0].total)} ({percent(ranking[0].share)} de tus gastos).</p>}
+            {ranking[0] && <p>🔎 En el año, donde más gastas es en <b>{ranking[0].category.emoji} {ranking[0].category.name}</b>: {money(ranking[0].total)} ({percent(ranking[0].share)} de tus gastos).</p>}
             <p>📆 De media gastas <b className="num">{money(avgExpense)}</b> al mes.</p>
             {best && <p>🏆 Tu mejor mes fue <b>{MONTHS[best.month]}</b>, con {money(best.net)} de diferencia a favor.</p>}
             {worst && <p>💸 El mes que más gastaste fue <b>{MONTHS[worst.month]}</b>: {money(worst.expense)}.</p>}
@@ -73,36 +74,17 @@ export function InformesPage() {
               />
             </Card>
 
-            <Card title="Ranking de gastos" subtitle="¿En qué se va el dinero?">
-              <ol className={s.rank}>
-                {ranking.map((r, i) => (
-                  <li key={r.category.id}>
-                    <span className={s.pos}>{i + 1}</span>
-                    <CatBadge emoji={r.category.emoji} color={r.category.color} size={32} />
-                    <div className={s.rankInfo}>
-                      <div className={s.rankTop}><span>{r.category.name}</span><b className="num">{money(r.total)}</b></div>
-                      <Progress value={r.share} color={r.category.color} warnAt={101} />
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </Card>
+            <div className={s.monthHead} id="detalle-mes">
+              <div>
+                <h2>Detalle del mes</h2>
+                <p>Rankings del mes elegido, comparados con el mes anterior.</p>
+              </div>
+              <MonthPicker />
+            </div>
+            <CategoryRanking type="expense" title="Ranking de gastos" />
+            <CategoryRanking type="income" title="De dónde viene el dinero" />
 
-            <Card title="De dónde viene el dinero" subtitle="Ingresos por categoría">
-              <ol className={s.rank}>
-                {incomeRanking.map((r) => (
-                  <li key={r.category.id}>
-                    <CatBadge emoji={r.category.emoji} color={r.category.color} size={32} />
-                    <div className={s.rankInfo}>
-                      <div className={s.rankTop}><span>{r.category.name}</span><b className="num">{money(r.total)}</b></div>
-                      <Progress value={r.share} color={r.category.color} warnAt={101} />
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </Card>
-
-            <Card title="Tabla del año" subtitle="Toca un mes para ver sus movimientos" className={s.wide} padded={false}>
+            <Card title="Tabla del año" subtitle="Toca un mes para ver su detalle" className={s.wide} padded={false}>
               <div className={s.tableWrap}>
                 <table className={s.table}>
                   <thead>
