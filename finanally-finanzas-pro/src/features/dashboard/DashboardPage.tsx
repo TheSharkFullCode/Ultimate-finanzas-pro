@@ -13,6 +13,7 @@ import { useFinance } from '../../store/context';
 import { MovementRow } from '../movimientos/MovementRow';
 import { StatCards } from './StatCards';
 import { Verdict } from './Verdict';
+import { WeeklyCloseBanner } from './WeeklyCloseBanner';
 import s from './Dashboard.module.css';
 
 export function DashboardPage() {
@@ -59,6 +60,7 @@ export function DashboardPage() {
         <Button variant="ghost" onClick={() => go('presupuestos')}>🎯 Fijar presupuesto</Button>
       </div>
 
+      <WeeklyCloseBanner />
       <Verdict sum={now} isCurrent={isCurrent} carry={carry} />
       <StatCards now={now} prev={prev} carry={carry} />
 

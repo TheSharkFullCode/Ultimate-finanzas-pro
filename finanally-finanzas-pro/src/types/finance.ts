@@ -11,6 +11,8 @@ export interface Movement {
   categoryId: string; // en 'saving' es el id de la meta
   note: string;
   method: PayMethod;
+  /** true = resumen de un mes ya cerrado (suma de varios movimientos). No se edita. */
+  archived?: boolean;
 }
 
 export type PayMethod = 'Tarjeta' | 'Efectivo' | 'Transferencia' | 'Bizum' | 'Domiciliación';
@@ -40,6 +42,8 @@ export type Budgets = Record<string, number>;
 export interface Settings {
   theme: 'light' | 'dark';
   name: string;
+  /** Fecha (AAAA-MM-DD) del último cierre semanal. */
+  lastClose?: string;
 }
 
 export interface FinanceState {

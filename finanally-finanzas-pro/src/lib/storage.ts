@@ -36,13 +36,13 @@ export function saveState(state: FinanceState): boolean {
 }
 
 /** Descarga un archivo .json con todos los datos. */
-export function downloadBackup(state: FinanceState) {
+export function downloadBackup(state: FinanceState, fileName?: string) {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   const date = new Date().toISOString().slice(0, 10);
   a.href = url;
-  a.download = `finanzas-pro-copia-${date}.json`;
+  a.download = fileName ?? `finanzas-pro-copia-${date}.json`;
   a.click();
   URL.revokeObjectURL(url);
 }

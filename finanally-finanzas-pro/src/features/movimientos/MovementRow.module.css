@@ -17,3 +17,5 @@
 .income { color: var(--income); }
 .expense { color: var(--expense); }
 .saving { color: var(--saving); }
+.archived { cursor: default; }
+.archived:hover { background: transparent; }

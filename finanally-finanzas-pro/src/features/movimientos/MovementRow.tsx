@@ -15,13 +15,19 @@ export function MovementRow({ movement, showDate = false }: { movement: Movement
 
   return (
     <li>
-      <button type="button" className={s.row} onClick={() => openMovement({ movement })} title="Editar">
+      <button
+        type="button"
+        className={`${s.row} ${movement.archived ? s.archived : ''}`}
+        onClick={() => !movement.archived && openMovement({ movement })}
+        title={movement.archived ? 'Resumen de un mes cerrado: el detalle está en tu copia de cierre' : 'Editar'}
+        aria-disabled={movement.archived}
+      >
         <CatBadge emoji={cat.emoji} color={cat.color} />
         <span className={s.text}>
           <span className={s.name}>{movement.note || cat.name}</span>
           <span className={s.meta}>
             {movement.note ? `${cat.name} · ` : ''}
-            {movement.method}
+            {movement.archived ? '📦 archivado' : movement.method}
             {showDate ? ` · ${date}` : ''}
           </span>
         </span>
