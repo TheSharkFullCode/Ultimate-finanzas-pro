@@ -1,5 +1,6 @@
 // Guardar, cargar y validar los datos en localStorage y en copias de seguridad.
 import { STORAGE_KEY, createInitialState } from '../data/defaults';
+import { autoClose } from './archive';
 import type { FinanceState } from '../types/finance';
 
 function isValidState(x: unknown): x is FinanceState {
@@ -20,7 +21,7 @@ export function loadState(): FinanceState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return createInitialState();
     const parsed: unknown = JSON.parse(raw);
-    return isValidState(parsed) ? parsed : createInitialState();
+    return isValidState(parsed) ? autoClose(parsed) : createInitialState();
   } catch {
     return createInitialState();
   }

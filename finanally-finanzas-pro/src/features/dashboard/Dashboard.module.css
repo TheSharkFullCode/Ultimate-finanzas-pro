@@ -1,21 +1,5 @@
 .quick { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
 
-/* Aviso de cierre semanal */
-.closeBanner {
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-  margin-bottom: var(--s4);
-  padding: var(--s3) var(--s4);
-  border-radius: var(--radius);
-  background: var(--warning-soft);
-  border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
-  font-size: var(--fs-sm);
-}
-.closeBanner > span { font-size: 1.4rem; }
-.closeBanner p { flex: 1; color: var(--text-muted); }
-.closeBanner b { color: var(--text); }
-
 /* Mensaje del mes */
 .verdict {
   display: flex;

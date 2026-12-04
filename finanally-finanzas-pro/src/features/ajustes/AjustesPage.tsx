@@ -3,10 +3,9 @@ import { PageHeader } from '../../components/ui/Bits';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Segmented, TextField } from '../../components/ui/Field';
-import { daysSinceClose, storageKB } from '../../lib/archive';
+import { DETAIL_MONTHS, daysSinceClose, storageKB } from '../../lib/archive';
 import { dayLabel } from '../../lib/format';
 import { downloadBackup, readBackup } from '../../lib/storage';
-import { useWeeklyClose } from './useWeeklyClose';
 import { useFinance } from '../../store/context';
 import s from './Ajustes.module.css';
 
@@ -14,7 +13,6 @@ export function AjustesPage() {
   const { state, dispatch, toast } = useFinance();
   const fileRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(state.settings.name);
-  const weeklyClose = useWeeklyClose();
   const days = daysSinceClose(state);
 
   const importFile = async (file?: File) => {
@@ -77,18 +75,15 @@ export function AjustesPage() {
         </Card>
 
         <Card
-          title="📦 Cierre semanal"
-          subtitle="Una vez a la semana (el domingo): descarga la copia completa y la app resume los meses ya cerrados, para que el navegador no se llene. El mes en curso se queda entero y tus saldos, informes y metas no cambian."
+          title="🧹 Limpieza automática"
+          subtitle={`No tienes que hacer nada: una vez por semana, al abrir la app, se resumen solos los meses con más de ${DETAIL_MONTHS} meses. Los últimos ${DETAIL_MONTHS} meses se guardan con todo el detalle y tus saldos, informes y metas no cambian.`}
           className={s.wide}
         >
-          <div className={s.actions}>
-            <Button onClick={weeklyClose}>📦 Hacer cierre ahora</Button>
-          </div>
-          <p className={s.stats}>
-            Último cierre: <b>{state.settings.lastClose ? `${dayLabel(state.settings.lastClose)} (${days === 0 ? 'hoy' : days === 1 ? 'ayer' : `hace ${days} días`})` : 'nunca'}</b> · Espacio usado en el
-            navegador: <b>{storageKB(state)} KB</b> de unos 5.000 KB.
+          <p className={s.text}>
+            Última limpieza: <b>{state.settings.lastClose ? `${dayLabel(state.settings.lastClose)} (${days === 0 ? 'hoy' : days === 1 ? 'ayer' : `hace ${days} días`})` : 'todavía ninguna'}</b> ·
+            Espacio usado en el navegador: <b>{storageKB(state)} KB</b> de unos 5.000 KB.
           </p>
-          <p className={s.stats}>Para ver el detalle de un mes antiguo, carga su copia de cierre con “Cargar copia”.</p>
+          <p className={s.stats}>¿Quieres guardar tu registro completo en el PC? Usa “⬇️ Descargar copia” de arriba cuando te apetezca.</p>
         </Card>
 
         <Card title="🔒 Privacidad" className={s.wide}>

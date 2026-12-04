@@ -13,7 +13,6 @@ export type Action =
   | { type: 'budget/set'; categoryId: string; limit: number }
   | { type: 'settings/update'; patch: Partial<Settings> }
   | { type: 'data/replace'; state: FinanceState }
-  | { type: 'data/compact'; movements: Movement[]; date: string }
   | { type: 'data/reset' };
 
 const upsert = <T extends { id: string }>(list: T[], item: T) =>
@@ -65,8 +64,6 @@ export function financeReducer(state: FinanceState, action: Action): FinanceStat
 
     case 'data/replace':
       return action.state;
-    case 'data/compact':
-      return { ...state, movements: action.movements, settings: { ...state.settings, lastClose: action.date } };
     case 'data/reset':
       return { ...createInitialState(), settings: state.settings };
   }

@@ -1,5 +1,6 @@
-// Cierre semanal: descarga una copia completa y compacta los meses ya cerrados
-// para que el navegador no se llene. Las cuentas (saldo, informes, metas) no cambian.
+// Limpieza automática semanal: al abrir la app, si han pasado 7 días, resume los meses
+// con más de 12 meses de antigüedad para que el navegador no se llene.
+// Las cuentas (saldo, informes, metas) no cambian.
 import type { FinanceState, Movement } from '../types/finance';
 import { round2 } from './calc';
 import { todayISO } from './format';
@@ -13,18 +14,35 @@ export function daysSinceClose(state: FinanceState) {
   return Math.floor((Date.parse(`${todayISO()}T12:00:00`) - Date.parse(`${last}T12:00:00`)) / DAY);
 }
 
-/** Toca cierre si nunca se ha hecho y hay datos, o si han pasado 7 días o más. */
+/** Meses que se guardan con todo el detalle (el actual + los 11 anteriores). */
+export const DETAIL_MONTHS = 12;
+
+/** Toca limpieza si nunca se ha hecho o si han pasado 7 días o más. */
 export function closeIsDue(state: FinanceState) {
   const days = daysSinceClose(state);
-  return days === null ? state.movements.length > 0 : days >= 7;
+  return days === null || days >= 7;
+}
+
+/** Se ejecuta solo al abrir la app. Devuelve el estado limpio (o el mismo si no toca). */
+export function autoClose(state: FinanceState): FinanceState {
+  if (!closeIsDue(state)) return state;
+  const today = todayISO();
+  const { movements } = compactClosedMonths(state.movements, today);
+  return { ...state, movements, settings: { ...state.settings, lastClose: today } };
+}
+
+function cutoffMonth(today: string) {
+  const [y, m] = today.split('-').map(Number);
+  const d = new Date(y, m - 1 - (DETAIL_MONTHS - 1), 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
 /**
- * Junta los movimientos de los meses anteriores al actual en un resumen por mes,
- * tipo y categoría. El mes en curso se queda entero, movimiento a movimiento.
+ * Junta los movimientos de los meses con más de 12 meses en un resumen por mes,
+ * tipo y categoría. Los últimos 12 meses se quedan enteros, movimiento a movimiento.
  */
 export function compactClosedMonths(movements: Movement[], today = todayISO()) {
-  const currentMonth = today.slice(0, 7);
+  const currentMonth = cutoffMonth(today);
   const keep: Movement[] = [];
   const groups = new Map<string, Movement>();
 
