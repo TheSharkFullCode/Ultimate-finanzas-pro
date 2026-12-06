@@ -118,6 +118,7 @@ En `.env.local` (ignorado por git, nunca se sube): `VITE_SUPABASE_URL` · `VITE_
 
 - **Cambio en la base de datos:** nuevo `supabase/migrations/AAAAMMDDhhmmss_nombre.sql` → Oscar ejecuta `npx supabase db push --remote` (login/contraseña solo en su terminal) → comprobar con `npx supabase db query --remote --read-only "…"`. `supabase/.temp` nunca se sube.
 
+- **Proyecto nuevo full stack (Vite + React + Supabase + Vercel) o conectar Supabase:** seguir `docs/GUIA_IA_FULLSTACK.md` de principio a fin. Resumen para Oscar en `docs/APRENDIDO_SUPABASE_VERCEL.md`.
 - **Pantalla nueva:** carpeta en `src/features/`, entrada en `src/app/routes.ts` y en `PAGES` de `src/app/App.tsx`.
 - **Cifra nueva:** función en `src/lib/calc.ts` + test en `calc.test.ts`; las pantallas solo la llaman.
 - **Color de toda la app:** `src/styles/variables.css` (bloque claro y bloque `[data-theme='dark']`).
