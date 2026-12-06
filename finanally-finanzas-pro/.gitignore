@@ -26,3 +26,9 @@ dist-ssr
 # Tests
 test-results
 playwright-report
+
+# Supabase CLI (estado local y credenciales: nunca a GitHub)
+supabase/.temp
+supabase/.branches
+.env
+.env.*

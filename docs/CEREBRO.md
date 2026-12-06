@@ -6,7 +6,7 @@
 
 ## 📍 Estado
 
-v1 en uso. Método NEXUS aplicado (docs, tests y `npm run check`). Último ticket: T-01 (rankings mensuales en Informes). Siguiente: lo que pida Oscar.
+v1 en uso. Método NEXUS aplicado (docs, tests y `npm run check`). Último ticket: T-04 (tabla `public.movements` creada en Supabase con RLS y 4 políticas; la app aún no la usa, los datos siguen en `localStorage`). Siguiente: lo que pida Oscar.
 
 ## ✨ Qué es
 
@@ -24,6 +24,8 @@ App personal de finanzas de Oscar: apunta ingresos, gastos y aportaciones a meta
 | metas, Bote 72K, ritmo de ahorro | `src/lib/calc.ts` → `goalSaved`, `goalMonthlyPace`, `monthsToGoal` · `src/features/ahorro/` | Ahorro, Inicio |
 | limpieza automática del navegador | `src/lib/archive.ts` (llamado desde `loadState` en `src/lib/storage.ts`) | todos los datos |
 | guardar / cargar / copia de seguridad | `src/lib/storage.ts` | todo · Ajustes |
+| conexión con Supabase | `src/lib/supabase.ts` (cliente único) · tipos en `src/vite-env.d.ts` | nadie todavía |
+| tablas de Supabase (SQL) | `supabase/migrations/AAAAMMDDhhmmss_*.sql` (se aplican con `npx supabase db push --remote`) | base de datos |
 | cambiar datos (añadir, editar, borrar) | `src/store/reducer.ts` (acciones) · `src/store/FinanceProvider.tsx` | toda la app |
 | formulario de ingreso/gasto/ahorro | `src/features/movimientos/MovementForm.tsx` | Inicio, Movimientos, Ahorro (se abre desde el store) |
 | fila de un movimiento | `src/features/movimientos/MovementRow.tsx` | Inicio, Movimientos, Ahorro |
@@ -65,6 +67,9 @@ App personal de finanzas de Oscar: apunta ingresos, gastos y aportaciones a meta
 | 04/12/2026 | Rankings de Informes **por mes** (con selector y comparación con el mes anterior); lo anual queda en tarjetas, frases y tabla | Acumulados daban cifras enormes sin límite y no decían qué mes se gastó más |
 | 04/12/2026 | `tokens.css` → `variables.css` | Norma nueva: "tokens" solo significa créditos de uso |
 | 04/12/2026 | Docs en `docs/` + `AGENTS.md` (método NEXUS) | Cualquier IA entra por la misma puerta y gasta pocos créditos |
+| 06/12/2026 | Cliente Supabase único en `src/lib/supabase.ts` con clave *publishable*; los datos siguen en `localStorage` | Primer paso hacia la v3 sin tocar cómo se guarda |
+| 06/12/2026 | Migraciones con la CLI por `npx` (sin instalar global), proyecto `xkyeptrcvmecvspjlamd` enlazado; **`db push` siempre con `--remote`** (sin él apunta a local y falla); nombres `AAAAMMDDhhmmss_nombre.sql` | La CLI se salta los archivos con otro formato |
+| 06/12/2026 | Tabla `public.movements` = `Movement` + `user_id` (por defecto `auth.uid()`, borrado en cascada) + `created_at`; `id` uuid; `categoryId` → `category_id` texto sin FK (aún no hay tabla de categorías); RLS con 4 políticas solo para `authenticated` (`auth.uid() = user_id`) | Cada usuario solo ve y toca lo suyo; SQL en `supabase/migrations/20261206000001_movements.sql` |
 
 ## 🎫 Tickets abiertos
 
@@ -97,15 +102,17 @@ Cuentas: `net` = ingresos − gastos · `balance` = net − aportaciones · **Sa
 
 ## 🔑 Variables de entorno
 
-Ninguna.
+En `.env.local` (ignorado por git, nunca se sube): `VITE_SUPABASE_URL` · `VITE_SUPABASE_PUBLISHABLE_KEY`. Si falta alguna, `src/lib/supabase.ts` lanza un error claro.
 
 ## 🛣️ Hoja de ruta
 
 - [ ] v2: movimientos recurrentes (nómina, alquiler), exportar a CSV.
-- [ ] v3: Supabase + login (tablas con `user_id` y RLS, `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY`, cambiar solo `lib/storage.ts`).
+- [ ] v3: Supabase + login (tablas con `user_id` y RLS, `VITE_SUPABASE_URL`/`VITE_SUPABASE_PUBLISHABLE_KEY` ✅ conectadas, cambiar solo `lib/storage.ts`).
 - [ ] Ideas: importar extracto del banco, PWA instalable.
 
 ## 🍳 Recetas
+
+- **Cambio en la base de datos:** nuevo `supabase/migrations/AAAAMMDDhhmmss_nombre.sql` → Oscar ejecuta `npx supabase db push --remote` (login/contraseña solo en su terminal) → comprobar con `npx supabase db query --remote --read-only "…"`. `supabase/.temp` nunca se sube.
 
 - **Pantalla nueva:** carpeta en `src/features/`, entrada en `src/app/routes.ts` y en `PAGES` de `src/app/App.tsx`.
 - **Cifra nueva:** función en `src/lib/calc.ts` + test en `calc.test.ts`; las pantallas solo la llaman.
