@@ -42,7 +42,7 @@ export type Budgets = Record<string, number>;
 export interface Settings {
   theme: 'light' | 'dark';
   name: string;
-  /** Fecha (AAAA-MM-DD) del último cierre semanal. */
+  /** Fecha del último cierre semanal. Ya no se usa (los movimientos están en Supabase); se conserva en copias antiguas. */
   lastClose?: string;
 }
 

@@ -3,9 +3,7 @@ import { PageHeader } from '../../components/ui/Bits';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Segmented, TextField } from '../../components/ui/Field';
-import { DETAIL_MONTHS, daysSinceClose, storageKB } from '../../lib/archive';
-import { dayLabel } from '../../lib/format';
-import { downloadBackup, readBackup } from '../../lib/storage';
+import { downloadBackup, readBackup, storageKB } from '../../lib/storage';
 import { useFinance } from '../../store/context';
 import { useAuth } from '../auth/context';
 import s from './Ajustes.module.css';
@@ -15,13 +13,12 @@ export function AjustesPage() {
   const { email, signOut } = useAuth();
   const fileRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(state.settings.name);
-  const days = daysSinceClose(state);
 
   const importFile = async (file?: File) => {
     if (!file) return;
     try {
       const data = await readBackup(file);
-      if (!window.confirm(`Vas a cargar ${data.movements.length} movimientos y sustituir los datos actuales. ¿Seguir?`)) return;
+      if (!window.confirm('Vas a sustituir tus categorías, metas, presupuestos y ajustes por los de la copia. Tus movimientos (en Supabase) no cambian. ¿Seguir?')) return;
       dispatch({ type: 'data/replace', state: data });
       toast('Copia cargada correctamente');
     } catch (e) {
@@ -32,10 +29,10 @@ export function AjustesPage() {
   };
 
   const reset = () => {
-    if (!window.confirm('¿Borrar TODOS tus movimientos, metas, categorías y presupuestos? Te recomiendo descargar una copia antes.')) return;
+    if (!window.confirm('¿Borrar tus metas, categorías y presupuestos de este navegador? Tus movimientos (en Supabase) no se borran. Te recomiendo descargar una copia antes.')) return;
     if (!window.confirm('Última confirmación: esto no se puede deshacer.')) return;
     dispatch({ type: 'data/reset' });
-    toast('Datos borrados. La app está como nueva.');
+    toast('Categorías, metas y presupuestos borrados. Tus movimientos siguen en Supabase.');
   };
 
   return (
@@ -65,27 +62,22 @@ export function AjustesPage() {
           </form>
         </Card>
 
-        <Card title="💾 Copia de seguridad" subtitle="Tus datos viven solo en este navegador. Descarga una copia de vez en cuando por si cambias de PC o borras el navegador." className={s.wide}>
+        <Card title="💾 Copia de seguridad" subtitle="Tus movimientos están guardados en Supabase. Las categorías, metas, presupuestos y ajustes viven en este navegador: descarga una copia de vez en cuando por si cambias de PC o lo borras." className={s.wide}>
           <div className={s.actions}>
             <Button onClick={() => { downloadBackup(state); toast('Copia descargada'); }}>⬇️ Descargar copia</Button>
             <Button variant="secondary" onClick={() => fileRef.current?.click()}>⬆️ Cargar copia</Button>
             <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => importFile(e.target.files?.[0])} />
           </div>
           <p className={s.stats}>
-            Ahora mismo hay <b>{state.movements.length}</b> movimientos, <b>{state.categories.length}</b> categorías y <b>{state.goals.length}</b> metas guardadas.
+            La copia guarda <b>{state.categories.length}</b> categorías y <b>{state.goals.length}</b> metas. Tus <b>{state.movements.length}</b> movimientos están en Supabase y no van en la copia.
           </p>
         </Card>
 
-        <Card
-          title="🧹 Limpieza automática"
-          subtitle={`No tienes que hacer nada: una vez por semana, al abrir la app, se resumen solos los meses con más de ${DETAIL_MONTHS} meses. Los últimos ${DETAIL_MONTHS} meses se guardan con todo el detalle y tus saldos, informes y metas no cambian.`}
-          className={s.wide}
-        >
+        <Card title="🧹 Limpieza automática" className={s.wide}>
           <p className={s.text}>
-            Última limpieza: <b>{state.settings.lastClose ? `${dayLabel(state.settings.lastClose)} (${days === 0 ? 'hoy' : days === 1 ? 'ayer' : `hace ${days} días`})` : 'todavía ninguna'}</b> ·
-            Espacio usado en el navegador: <b>{storageKB(state)} KB</b> de unos 5.000 KB.
+            Ya no hace falta: tus movimientos están en Supabase y se guardan todos, con todo el detalle, sin resumir ni borrar nada.
+            En el navegador solo quedan categorías, metas, presupuestos y ajustes (<b>{storageKB(state)} KB</b> de unos 5.000 KB).
           </p>
-          <p className={s.stats}>¿Quieres guardar tu registro completo en el PC? Usa “⬇️ Descargar copia” de arriba cuando te apetezca.</p>
         </Card>
 
         <Card title="🔐 Sesión" className={s.wide}>
@@ -97,14 +89,14 @@ export function AjustesPage() {
 
         <Card title="🔒 Privacidad" className={s.wide}>
           <p className={s.text}>
-            Entras con tu cuenta, pero tus movimientos siguen guardados solo en este navegador: no se suben a ningún servidor
-            ni hay anuncios. El siguiente paso de la hoja de ruta es guardarlos también en Supabase para verlos en el móvil.
+            Entras con tu cuenta y tus movimientos se guardan en tu proyecto de Supabase: solo tu usuario puede verlos o tocarlos.
+            Las categorías, metas y presupuestos siguen en este navegador. Sin anuncios.
           </p>
         </Card>
 
         <Card title="⚠️ Zona peligrosa" className={`${s.wide} ${s.danger}`}>
           <div className={s.actions}>
-            <Button variant="danger" onClick={reset}>Borrar todos los datos</Button>
+            <Button variant="danger" onClick={reset}>Borrar categorías, metas y presupuestos</Button>
           </div>
         </Card>
       </div>

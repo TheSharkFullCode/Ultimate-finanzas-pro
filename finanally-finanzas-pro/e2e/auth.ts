@@ -1,7 +1,8 @@
 // Ayudas de login para el robot: nunca habla con el Supabase real.
 import type { Page } from '@playwright/test';
+import { mockSupabase, type MockDb, type MockOptions } from './supabaseMock';
 
-const REF = 'xkyeptrcvmecvspjlamd';
+export const REF = 'xkyeptrcvmecvspjlamd';
 export const TEST_EMAIL = 'robot@finanzas.test';
 
 const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -14,17 +15,14 @@ function fakeSession() {
   return { access_token: jwt, refresh_token: 'refresh-falso', token_type: 'bearer', expires_in: 3600, expires_at: exp, user };
 }
 
-/** Corta cualquier llamada a Supabase y responde OK al cierre de sesión. */
-export async function blockSupabase(page: Page) {
-  await page.route(`https://${REF}.supabase.co/**`, (route) =>
-    route.request().url().includes('/auth/v1/logout') ? route.fulfill({ status: 204 }) : route.abort());
-}
+/** Sustituye Supabase por uno falso en memoria (sin sesión). */
+export const blockSupabase = (page: Page, opts?: MockOptions) => mockSupabase(page, opts);
 
-/** Entra en la app con sesión ya iniciada (antes de cargar la página). */
-export async function signedIn(page: Page) {
-  await blockSupabase(page);
-  const session = fakeSession();
+/** Entra en la app con sesión ya iniciada y un Supabase falso. Devuelve la "base de datos" falsa. */
+export async function signedIn(page: Page, opts?: MockOptions): Promise<MockDb> {
+  const db = await mockSupabase(page, opts);
   await page.addInitScript(([key, value]) => {
     if (!sessionStorage.getItem('e2e-signed-out')) localStorage.setItem(key, value);
-  }, [`sb-${REF}-auth-token`, JSON.stringify(session)] as const);
+  }, [`sb-${REF}-auth-token`, JSON.stringify(fakeSession())] as const);
+  return db;
 }

@@ -4,6 +4,7 @@ import { Segmented, SelectField, TextField } from '../../components/ui/Field';
 import { Modal } from '../../components/ui/Modal';
 import { COLOR_CHOICES, EMOJI_CHOICES } from '../../data/defaults';
 import { slug } from '../../lib/id';
+import { moveCategory } from '../../lib/movementsApi';
 import { useFinance } from '../../store/context';
 import type { Category } from '../../types/finance';
 import { Swatches } from './Swatches';
@@ -17,6 +18,7 @@ export function CategoryForm({ category, defaultType, onClose }: { category?: Ca
   const [color, setColor] = useState(category?.color ?? COLOR_CHOICES[0]);
   const [fixed, setFixed] = useState(category?.fixed ?? false);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
   const siblings = state.categories.filter((c) => c.type === type && c.id !== category?.id);
   const [moveTo, setMoveTo] = useState(siblings[siblings.length - 1]?.id ?? '');
@@ -34,12 +36,22 @@ export function CategoryForm({ category, defaultType, onClose }: { category?: Ca
     onClose();
   };
 
-  const remove = () => {
-    if (!category) return;
+  const remove = async () => {
+    if (!category || busy) return;
     if (!moveTo) return toast('Necesitas al menos otra categoría del mismo tipo', 'error');
     const target = siblings.find((c) => c.id === moveTo)?.name;
     const msg = used ? `¿Borrar "${category.name}"? Sus ${used} movimientos pasarán a "${target}".` : `¿Borrar "${category.name}"?`;
     if (!window.confirm(msg)) return;
+    // Primero se mueven sus movimientos en Supabase; si falla, la categoría no se toca.
+    if (used) {
+      setBusy(true);
+      try {
+        await moveCategory(category.id, moveTo);
+      } catch (e) {
+        setBusy(false);
+        return toast(e instanceof Error ? e.message : 'No se pudo borrar la categoría.', 'error');
+      }
+    }
     dispatch({ type: 'category/remove', id: category.id, moveTo });
     toast('Categoría borrada');
     onClose();
@@ -51,7 +63,7 @@ export function CategoryForm({ category, defaultType, onClose }: { category?: Ca
       onClose={onClose}
       footer={
         <>
-          {category && <Button variant="danger" onClick={remove} className={s.left}>Borrar</Button>}
+          {category && <Button variant="danger" onClick={() => { void remove(); }} className={s.left} disabled={busy}>Borrar</Button>}
           <Button variant="secondary" onClick={onClose}>Cancelar</Button>
           <Button onClick={save}>Guardar</Button>
         </>

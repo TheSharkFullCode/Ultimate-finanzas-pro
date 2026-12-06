@@ -5,13 +5,15 @@ import { Modal } from '../../components/ui/Modal';
 import { COLOR_CHOICES, EMOJI_CHOICES } from '../../data/defaults';
 import { parseAmount } from '../../lib/format';
 import { slug } from '../../lib/id';
+import { deleteGoalMovements } from '../../lib/movementsApi';
 import { useFinance } from '../../store/context';
 import type { Goal } from '../../types/finance';
 import { Swatches } from '../categorias/Swatches';
 import f from '../categorias/Categorias.module.css';
 
 export function GoalForm({ goal, onClose }: { goal?: Goal; onClose: () => void }) {
-  const { dispatch, toast } = useFinance();
+  const { state, dispatch, toast } = useFinance();
+  const [busy, setBusy] = useState(false);
   const [name, setName] = useState(goal?.name ?? '');
   const [target, setTarget] = useState(goal?.target ? String(goal.target) : '');
   const [initial, setInitial] = useState(goal?.initial ? String(goal.initial) : '');
@@ -29,8 +31,18 @@ export function GoalForm({ goal, onClose }: { goal?: Goal; onClose: () => void }
     onClose();
   };
 
-  const remove = () => {
-    if (!goal || !window.confirm(`¿Borrar "${goal.name}" y todas sus aportaciones? No se puede deshacer.`)) return;
+  const remove = async () => {
+    if (!goal || busy || !window.confirm(`¿Borrar "${goal.name}" y todas sus aportaciones? No se puede deshacer.`)) return;
+    // Primero se borran sus aportaciones en Supabase; si falla, la meta no se toca.
+    if (state.movements.some((m) => m.type === 'saving' && m.categoryId === goal.id)) {
+      setBusy(true);
+      try {
+        await deleteGoalMovements(goal.id);
+      } catch (e) {
+        setBusy(false);
+        return toast(e instanceof Error ? e.message : 'No se pudo borrar la meta.', 'error');
+      }
+    }
     dispatch({ type: 'goal/remove', id: goal.id });
     toast('Meta borrada');
     onClose();
@@ -42,7 +54,7 @@ export function GoalForm({ goal, onClose }: { goal?: Goal; onClose: () => void }
       onClose={onClose}
       footer={
         <>
-          {goal && <Button variant="danger" onClick={remove} className={f.left}>Borrar</Button>}
+          {goal && <Button variant="danger" onClick={() => { void remove(); }} className={f.left} disabled={busy}>Borrar</Button>}
           <Button variant="secondary" onClick={onClose}>Cancelar</Button>
           <Button onClick={save}>Guardar</Button>
         </>

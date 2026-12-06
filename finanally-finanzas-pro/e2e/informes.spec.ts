@@ -20,15 +20,10 @@ const movements = [
   mov('5', 'expense', 'comida', 50, `${thisMonth}-03`),
 ];
 
+/** Los movimientos llegan del Supabase falso (nunca del navegador). */
 async function seed(page: Page) {
-  await signedIn(page);
+  await signedIn(page, { movements });
   await page.goto('/');
-  await page.evaluate((m) => {
-    const s = JSON.parse(localStorage.getItem('finanzas-pro:v1')!);
-    s.movements = m;
-    s.settings.lastClose = new Date().toISOString().slice(0, 10);
-    localStorage.setItem('finanzas-pro:v1', JSON.stringify(s));
-  }, movements);
 }
 
 /** El € va con espacio de no separación: se busca con \s. */

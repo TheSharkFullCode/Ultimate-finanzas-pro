@@ -5,7 +5,7 @@ import { Modal } from '../../components/ui/Modal';
 import { PAY_METHODS } from '../../data/defaults';
 import { round2 } from '../../lib/calc';
 import { money, parseAmount, todayISO } from '../../lib/format';
-import { newId } from '../../lib/id';
+import { createMovement, deleteMovement, updateMovement } from '../../lib/movementsApi';
 import { useFinance } from '../../store/context';
 import type { Movement, MovementType, PayMethod } from '../../types/finance';
 import s from './MovementForm.module.css';
@@ -34,6 +34,9 @@ export function MovementForm({ type: initialType = 'expense', movement, category
   const [method, setMethod] = useState<PayMethod>(movement?.method ?? 'Tarjeta');
   const [note, setNote] = useState(movement?.note ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  /** Error de Supabase: se enseña en el formulario sin borrar lo escrito. */
+  const [serverError, setServerError] = useState('');
+  const [busy, setBusy] = useState(false);
 
   const options =
     type === 'saving'
@@ -46,8 +49,9 @@ export function MovementForm({ type: initialType = 'expense', movement, category
     setErrors({});
   };
 
-  const submit = (e: FormEvent, again = false) => {
+  const submit = async (e: FormEvent, again = false) => {
     e.preventDefault();
+    if (busy) return;
     const value = parseAmount(amount);
     const errs: Record<string, string> = {};
     if (!Number.isFinite(value) || value <= 0) errs.amount = 'Escribe una cantidad mayor que 0.';
@@ -57,16 +61,18 @@ export function MovementForm({ type: initialType = 'expense', movement, category
     setErrors(errs);
     if (Object.keys(errs).length) return;
 
-    const data: Movement = {
-      id: movement?.id ?? newId(),
-      type,
-      amount: round2(value),
-      categoryId,
-      date,
-      method,
-      note: note.trim(),
-    };
-    dispatch({ type: editing ? 'movement/update' : 'movement/add', movement: data });
+    const data = { type, amount: round2(value), categoryId, date, method, note: note.trim() };
+    setBusy(true);
+    setServerError('');
+    try {
+      const saved = movement ? await updateMovement(movement.id, data) : await createMovement(data);
+      dispatch({ type: editing ? 'movement/update' : 'movement/add', movement: saved });
+    } catch (err) {
+      setServerError(err instanceof Error ? err.message : 'No se pudo guardar.');
+      return;
+    } finally {
+      setBusy(false);
+    }
     const word = type === 'income' ? 'Ingreso' : type === 'expense' ? 'Gasto' : 'Aportación';
     toast(`${word} de ${money(data.amount)} ${editing ? 'actualizado' : 'guardado'}`);
 
@@ -76,9 +82,18 @@ export function MovementForm({ type: initialType = 'expense', movement, category
     } else onClose();
   };
 
-  const remove = () => {
-    if (!movement) return;
+  const remove = async () => {
+    if (!movement || busy) return;
     if (!window.confirm('¿Borrar este movimiento? No se puede deshacer.')) return;
+    setBusy(true);
+    setServerError('');
+    try {
+      await deleteMovement(movement.id);
+    } catch (err) {
+      setServerError(err instanceof Error ? err.message : 'No se pudo borrar.');
+      setBusy(false);
+      return;
+    }
     dispatch({ type: 'movement/remove', id: movement.id });
     toast('Movimiento borrado');
     onClose();
@@ -93,22 +108,22 @@ export function MovementForm({ type: initialType = 'expense', movement, category
       footer={
         <>
           {editing && (
-            <Button variant="danger" onClick={remove} className={s.left}>
+            <Button variant="danger" onClick={() => { void remove(); }} className={s.left} disabled={busy}>
               Borrar
             </Button>
           )}
           {!editing && (
-            <Button variant="secondary" onClick={(e) => submit(e, true)}>
+            <Button variant="secondary" onClick={(e) => { void submit(e, true); }} disabled={busy}>
               Guardar y añadir otro
             </Button>
           )}
-          <Button type="submit" form="movement-form">
-            Guardar
+          <Button type="submit" form="movement-form" disabled={busy}>
+            {busy ? 'Guardando…' : 'Guardar'}
           </Button>
         </>
       }
     >
-      <form id="movement-form" className={s.form} onSubmit={(e) => submit(e)} noValidate>
+      <form id="movement-form" className={s.form} onSubmit={(e) => { void submit(e); }} noValidate aria-busy={busy}>
         <Segmented label="Tipo de movimiento" value={type} options={TYPE_OPTIONS} onChange={changeType} />
 
         <label className={`${s.amount} ${s[type]}`}>
@@ -153,6 +168,8 @@ export function MovementForm({ type: initialType = 'expense', movement, category
           maxLength={80}
           onChange={(e) => setNote(e.target.value)}
         />
+
+        {serverError && <p className={s.alert} role="alert">⚠️ {serverError} Lo que has escrito sigue aquí.</p>}
 
         {type === 'saving' && (
           <p className={s.info}>

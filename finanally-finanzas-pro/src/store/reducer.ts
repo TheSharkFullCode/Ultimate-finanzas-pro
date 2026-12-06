@@ -1,8 +1,10 @@
 // Todas las formas de cambiar los datos pasan por aquí. Una acción = un cambio.
+// Los movimientos viven en Supabase: las acciones de movimientos se lanzan DESPUÉS de que Supabase confirme.
 import { createInitialState } from '../data/defaults';
 import type { Category, FinanceState, Goal, Movement, Settings } from '../types/finance';
 
 export type Action =
+  | { type: 'movements/loaded'; movements: Movement[] }
   | { type: 'movement/add'; movement: Movement }
   | { type: 'movement/update'; movement: Movement }
   | { type: 'movement/remove'; id: string }
@@ -20,6 +22,8 @@ const upsert = <T extends { id: string }>(list: T[], item: T) =>
 
 export function financeReducer(state: FinanceState, action: Action): FinanceState {
   switch (action.type) {
+    case 'movements/loaded':
+      return { ...state, movements: action.movements };
     case 'movement/add':
       return { ...state, movements: [action.movement, ...state.movements] };
     case 'movement/update':
@@ -62,9 +66,10 @@ export function financeReducer(state: FinanceState, action: Action): FinanceStat
     case 'settings/update':
       return { ...state, settings: { ...state.settings, ...action.patch } };
 
+    // Copia de seguridad y borrado solo tocan lo del navegador: los movimientos de Supabase se quedan.
     case 'data/replace':
-      return action.state;
+      return { ...action.state, movements: state.movements };
     case 'data/reset':
-      return { ...createInitialState(), settings: state.settings };
+      return { ...createInitialState(), settings: state.settings, movements: state.movements };
   }
 }

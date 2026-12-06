@@ -37,3 +37,11 @@
   font-size: var(--fs-sm);
   color: var(--text-muted);
 }
+
+.alert {
+  padding: var(--s2) var(--s3);
+  border-radius: var(--radius-sm);
+  background: var(--expense-soft);
+  color: var(--expense);
+  font-size: var(--fs-sm);
+}
