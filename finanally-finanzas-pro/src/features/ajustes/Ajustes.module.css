@@ -2,6 +2,7 @@
 .wide { grid-column: 1 / -1; }
 .row { display: flex; align-items: flex-end; gap: var(--s2); }
 .row label { flex: 1; }
+.session { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .stats, .text { margin-top: var(--s3); font-size: var(--fs-sm); color: var(--text-muted); }
 .text { margin-top: 0; }

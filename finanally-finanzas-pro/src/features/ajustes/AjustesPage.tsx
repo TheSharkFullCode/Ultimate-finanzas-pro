@@ -7,10 +7,12 @@ import { DETAIL_MONTHS, daysSinceClose, storageKB } from '../../lib/archive';
 import { dayLabel } from '../../lib/format';
 import { downloadBackup, readBackup } from '../../lib/storage';
 import { useFinance } from '../../store/context';
+import { useAuth } from '../auth/context';
 import s from './Ajustes.module.css';
 
 export function AjustesPage() {
   const { state, dispatch, toast } = useFinance();
+  const { email, signOut } = useAuth();
   const fileRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(state.settings.name);
   const days = daysSinceClose(state);
@@ -86,10 +88,17 @@ export function AjustesPage() {
           <p className={s.stats}>¿Quieres guardar tu registro completo en el PC? Usa “⬇️ Descargar copia” de arriba cuando te apetezca.</p>
         </Card>
 
+        <Card title="🔐 Sesión" className={s.wide}>
+          <div className={s.session}>
+            <p className={s.text}>Has entrado como <b>{email}</b>.</p>
+            <Button variant="secondary" onClick={() => { void signOut(); }}>Cerrar sesión</Button>
+          </div>
+        </Card>
+
         <Card title="🔒 Privacidad" className={s.wide}>
           <p className={s.text}>
-            Nada sale de tu ordenador: no hay cuentas, ni servidores, ni anuncios. Si en el futuro quieres verla también en el móvil
-            con los mismos datos, el siguiente paso es conectarla a Supabase con login (está en la hoja de ruta).
+            Entras con tu cuenta, pero tus movimientos siguen guardados solo en este navegador: no se suben a ningún servidor
+            ni hay anuncios. El siguiente paso de la hoja de ruta es guardarlos también en Supabase para verlos en el móvil.
           </p>
         </Card>
 

@@ -6,7 +6,7 @@
 
 ## 📍 Estado
 
-v1 en uso. Método NEXUS aplicado (docs, tests y `npm run check`). Último ticket: T-04 (tabla `public.movements` creada en Supabase con RLS y 4 políticas; la app aún no la usa, los datos siguen en `localStorage`). Siguiente: lo que pida Oscar.
+v1 en uso. Método NEXUS aplicado (docs, tests y `npm run check`). Último ticket: T-05 (login con Supabase Auth, email + contraseña; los datos siguen en `localStorage`, la tabla `movements` aún no se usa). Siguiente: lo que pida Oscar.
 
 ## ✨ Qué es
 
@@ -24,6 +24,7 @@ App personal de finanzas de Oscar: apunta ingresos, gastos y aportaciones a meta
 | metas, Bote 72K, ritmo de ahorro | `src/lib/calc.ts` → `goalSaved`, `goalMonthlyPace`, `monthsToGoal` · `src/features/ahorro/` | Ahorro, Inicio |
 | limpieza automática del navegador | `src/lib/archive.ts` (llamado desde `loadState` en `src/lib/storage.ts`) | todos los datos |
 | guardar / cargar / copia de seguridad | `src/lib/storage.ts` | todo · Ajustes |
+| login, sesión, cerrar sesión | `src/features/auth/` (`AuthGate` = puerta, `LoginPage`, `context.ts` → `useAuth`) · reglas y mensajes en `src/lib/auth.ts` | toda la app (sin sesión solo se ve el login) · Ajustes |
 | conexión con Supabase | `src/lib/supabase.ts` (cliente único) · tipos en `src/vite-env.d.ts` | nadie todavía |
 | tablas de Supabase (SQL) | `supabase/migrations/AAAAMMDDhhmmss_*.sql` (se aplican con `npx supabase db push --remote`) | base de datos |
 | cambiar datos (añadir, editar, borrar) | `src/store/reducer.ts` (acciones) · `src/store/FinanceProvider.tsx` | toda la app |
@@ -40,7 +41,7 @@ App personal de finanzas de Oscar: apunta ingresos, gastos y aportaciones a meta
 | pantallas y navegación | `src/app/routes.ts` · `src/app/App.tsx` · `src/hooks/useHashRoute.ts` | toda la app |
 | formatos de € y fechas | `src/lib/format.ts` | toda la app |
 | tipos de datos | `src/types/finance.ts` | toda la app |
-| tests | `src/lib/calc.test.ts` (cuentas) · `e2e/*.spec.ts` (robot) | — |
+| tests | `src/lib/*.test.ts` (cuentas, login) · `e2e/*.spec.ts` (robot; `e2e/auth.ts` da sesión falsa y corta Supabase) | — |
 
 ## 📏 Reglas propias
 
@@ -68,6 +69,7 @@ App personal de finanzas de Oscar: apunta ingresos, gastos y aportaciones a meta
 | 04/12/2026 | `tokens.css` → `variables.css` | Norma nueva: "tokens" solo significa créditos de uso |
 | 04/12/2026 | Docs en `docs/` + `AGENTS.md` (método NEXUS) | Cualquier IA entra por la misma puerta y gasta pocos créditos |
 | 06/12/2026 | Cliente Supabase único en `src/lib/supabase.ts` con clave *publishable*; los datos siguen en `localStorage` | Primer paso hacia la v3 sin tocar cómo se guarda |
+| 06/12/2026 | Login con Supabase Auth (email + contraseña), sin registro ni "olvidé contraseña" (registros desactivados en Supabase). `AuthGate` dentro de `FinanceProvider` (así el login respeta el tema). Cerrar sesión con `scope: 'local'` | Solo Oscar entra; con `global`, sin internet no se cerraba la sesión |
 | 06/12/2026 | Migraciones con la CLI por `npx` (sin instalar global), proyecto `xkyeptrcvmecvspjlamd` enlazado; **`db push` siempre con `--remote`** (sin él apunta a local y falla); nombres `AAAAMMDDhhmmss_nombre.sql` | La CLI se salta los archivos con otro formato |
 | 06/12/2026 | Tabla `public.movements` = `Movement` + `user_id` (por defecto `auth.uid()`, borrado en cascada) + `created_at`; `id` uuid; `categoryId` → `category_id` texto sin FK (aún no hay tabla de categorías); RLS con 4 políticas solo para `authenticated` (`auth.uid() = user_id`) | Cada usuario solo ve y toca lo suyo; SQL en `supabase/migrations/20261206000001_movements.sql` |
 
@@ -107,7 +109,7 @@ En `.env.local` (ignorado por git, nunca se sube): `VITE_SUPABASE_URL` · `VITE_
 ## 🛣️ Hoja de ruta
 
 - [ ] v2: movimientos recurrentes (nómina, alquiler), exportar a CSV.
-- [ ] v3: Supabase + login (tablas con `user_id` y RLS, `VITE_SUPABASE_URL`/`VITE_SUPABASE_PUBLISHABLE_KEY` ✅ conectadas, cambiar solo `lib/storage.ts`).
+- [ ] v3: Supabase + login — ✅ conexión, ✅ tabla `movements` con RLS, ✅ login. Falta: guardar los movimientos en Supabase (cambiar solo `lib/storage.ts`) y migrar los de `localStorage`.
 - [ ] Ideas: importar extracto del banco, PWA instalable.
 
 ## 🍳 Recetas
@@ -117,6 +119,7 @@ En `.env.local` (ignorado por git, nunca se sube): `VITE_SUPABASE_URL` · `VITE_
 - **Pantalla nueva:** carpeta en `src/features/`, entrada en `src/app/routes.ts` y en `PAGES` de `src/app/App.tsx`.
 - **Cifra nueva:** función en `src/lib/calc.ts` + test en `calc.test.ts`; las pantallas solo la llaman.
 - **Color de toda la app:** `src/styles/variables.css` (bloque claro y bloque `[data-theme='dark']`).
-- **Robot (e2e) en un PC nuevo:** `npx playwright install chromium` una vez.
+- **Robot (e2e) en un PC nuevo:** `npx playwright install chromium` una vez (y tras actualizar Playwright).
+- **Test e2e con la app abierta:** llama a `signedIn(page)` de `e2e/auth.ts` antes de `page.goto`; nunca usa el Supabase real.
 
 <p align="center">Hecho por <b>Oscar Rodríguez</b></p>

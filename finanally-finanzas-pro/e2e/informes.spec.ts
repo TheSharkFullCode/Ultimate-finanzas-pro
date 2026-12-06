@@ -1,5 +1,6 @@
 // Informes: los rankings son del mes elegido (no acumulados) y cuadran con Movimientos.
 import { expect, test, type Page } from '@playwright/test';
+import { signedIn } from './auth';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const now = new Date();
@@ -20,6 +21,7 @@ const movements = [
 ];
 
 async function seed(page: Page) {
+  await signedIn(page);
   await page.goto('/');
   await page.evaluate((m) => {
     const s = JSON.parse(localStorage.getItem('finanzas-pro:v1')!);
